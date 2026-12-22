@@ -19,18 +19,12 @@ video{width:100%;height:100%;object-fit:contain}
 <input id="p" type="password" dir="ltr" autocomplete="off" aria-label="كلمة السر">
 <button id="b">افتح</button><p id="m" role="status"></p></form>
 <video id="v" hidden muted playsinline autoplay></video>
-<audio id="s" loop playsinline></audio>
-<button id="pl" hidden style="position:fixed;bottom:24px;left:50%;transform:translateX(-50%);padding:12px 22px">🎵 شغّل الأغنية</button>
 <script>
 const $=i=>document.getElementById(i), d=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
-const S="sq0lB5h0JP0P9rd0YLo7mQ==",I="Deqck+ZcEwCiDNUa";
+const S="fwuECqnWZZas6jS2MCAeKQ==",I="yY11al2MZMr8/P3k";
 const data=fetch("v.bin").then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()});data.catch(()=>{});
-const song=fetch("a.bin").then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()});song.catch(()=>{});
-// ملف صوت صامت لفتح الصوت على آيفون وقت الضغطة نفسها
-const quiet=()=>{const n=800,u=new Uint8Array(44+n).fill(128),w=new DataView(u.buffer),t=(o,x)=>[...x].forEach((c,i)=>u[o+i]=c.charCodeAt(0));t(0,"RIFF");w.setUint32(4,36+n,true);t(8,"WAVEfmt ");w.setUint32(16,16,true);w.setUint16(20,1,true);w.setUint16(22,1,true);w.setUint32(24,8000,true);w.setUint32(28,8000,true);w.setUint16(32,1,true);w.setUint16(34,8,true);t(36,"data");w.setUint32(40,n,true);return URL.createObjectURL(new Blob([u],{type:"audio/wav"}))};
 $("f").addEventListener("submit",async e=>{
- e.preventDefault(); const s=$("s"); s.src=quiet(); s.play().catch(()=>{});
- $("b").disabled=true; $("m").textContent="لحظة...";
+ e.preventDefault(); $("b").disabled=true; $("m").textContent="لحظة...";
  const pw=$("p").value.trim().replace(/[٠-٩]/g,c=>c.charCodeAt(0)-1632).replace(/[۰-۹]/g,c=>c.charCodeAt(0)-1776);
  let buf;
  try{ buf=await data; }catch(x){ $("m").textContent="التحميل فشل، اعملي refresh"; $("b").disabled=false; return; }
@@ -38,11 +32,9 @@ $("f").addEventListener("submit",async e=>{
   const base=await crypto.subtle.importKey("raw",new TextEncoder().encode(pw),"PBKDF2",false,["deriveKey"]);
   const key=await crypto.subtle.deriveKey({name:"PBKDF2",hash:"SHA-256",salt:d(S),iterations:310000},base,{name:"AES-GCM",length:256},false,["decrypt"]);
   const clear=await crypto.subtle.decrypt({name:"AES-GCM",iv:d(I)},key,buf);
-  const tune=await crypto.subtle.decrypt({name:"AES-GCM",iv:d("0uR2VaV/+bvsJpGB")},key,await song).catch(()=>null);
   const v=$("v"); v.src=URL.createObjectURL(new Blob([clear],{type:"video/mp4"}));
   v.onended=()=>{v.currentTime=4;v.play()}; v.onclick=()=>v.play();
   $("f").hidden=true; v.hidden=false; v.play().catch(()=>v.controls=true);
-  if(tune){ s.src=URL.createObjectURL(new Blob([tune],{type:"audio/mp4"})); s.play().catch(()=>{ $("pl").hidden=false; }); $("pl").onclick=()=>{s.play();$("pl").hidden=true}; }
  }catch(x){ $("m").textContent="كلمة السر غلط"; $("b").disabled=false; }
 });
 </script></body></html>
