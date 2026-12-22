@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8">
+<title>biba</title>
+<meta name="claude:search" content="صفحة محمية بكلمة سر تعرض صورة متحركة لزهور فاوانيا وردية مضيئة مرسومة بالحروف. تكتب كلمة السر فتظهر الحركة.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+html,body{margin:0;height:100%;background:#000;color:#ffd4e2;font-family:system-ui,sans-serif}
+body{display:flex;align-items:center;justify-content:center}
+form{display:flex;flex-direction:column;gap:14px;text-align:center;width:min(280px,80vw)}
+input,button{font:inherit;font-size:18px;padding:13px;border-radius:12px;border:1px solid #6b2c49;text-align:center}
+input{background:#140910;color:#fff}
+button{background:#ce5282;color:#fff;border:0;cursor:pointer}
+button:disabled{opacity:.6}
+#m{min-height:1.4em;margin:0;color:#ff8fb3}
+video{width:100%;height:100%;object-fit:contain}
+[hidden]{display:none!important}
+</style></head><body>
+<form id="f"><h2>🌸 ادخلي كلمة السر</h2>
+<input id="p" type="password" dir="ltr" autocomplete="off" aria-label="كلمة السر">
+<button id="b">افتح</button><p id="m" role="status"></p></form>
+<video id="v" hidden muted playsinline autoplay></video>
+<script>
+const $=i=>document.getElementById(i), d=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+const S="fwuECqnWZZas6jS2MCAeKQ==",I="yY11al2MZMr8/P3k";
+const data=fetch("v.bin").then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()});data.catch(()=>{});
+$("f").addEventListener("submit",async e=>{
+ e.preventDefault(); $("b").disabled=true; $("m").textContent="لحظة...";
+ const pw=$("p").value.trim().replace(/[٠-٩]/g,c=>c.charCodeAt(0)-1632).replace(/[۰-۹]/g,c=>c.charCodeAt(0)-1776);
+ let buf;
+ try{ buf=await data; }catch(x){ $("m").textContent="التحميل فشل، اعملي refresh"; $("b").disabled=false; return; }
+ try{
+  const base=await crypto.subtle.importKey("raw",new TextEncoder().encode(pw),"PBKDF2",false,["deriveKey"]);
+  const key=await crypto.subtle.deriveKey({name:"PBKDF2",hash:"SHA-256",salt:d(S),iterations:310000},base,{name:"AES-GCM",length:256},false,["decrypt"]);
+  const clear=await crypto.subtle.decrypt({name:"AES-GCM",iv:d(I)},key,buf);
+  const v=$("v"); v.src=URL.createObjectURL(new Blob([clear],{type:"video/mp4"}));
+  v.onended=()=>{v.currentTime=4;v.play()}; v.onclick=()=>v.play();
+  $("f").hidden=true; v.hidden=false; v.play().catch(()=>v.controls=true);
+ }catch(x){ $("m").textContent="كلمة السر غلط"; $("b").disabled=false; }
+});
+</script></body></html>
